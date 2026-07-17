@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TickIt.</title>
+<meta name="description" content="TickIt. — Organize suas tarefas com categorias, urgência e prioridade">
+<meta name="theme-color" content="#181818">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="TickIt.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#da291c;
+    --primary-active:#b01e0a;
+    --canvas:#181818;
+    --canvas-elevated:#303030;
+    --ink:#ffffff;
+    --body:#969696;
+    --muted:#666666;
+    --hairline:#303030;
+    --yellow:#f6e500;
+    --info:#4c98b9;
+    --danger-text:#f13a2c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink);font-family:'Inter',-apple-system,system-ui,sans-serif;min-height:100vh;}
+  body{padding-bottom:env(safe-area-inset-bottom);}
+
+  .app{max-width:520px;margin:0 auto;padding:24px 20px 40px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:28px;height:28px;background:var(--primary);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .brand-mark svg{width:16px;height:16px;}
+  .brand-title{font-size:18px;font-weight:500;letter-spacing:-0.2px;}
+  .today{font-size:12px;color:var(--body);text-transform:capitalize;margin:6px 0 24px;}
+
+  .logout-btn{background:transparent;border:1px solid var(--hairline);color:var(--body);
+    font-size:12px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;
+    padding:8px 14px;border-radius:0;cursor:pointer;font-family:inherit;}
+
+  .add-row{display:flex;gap:8px;margin-bottom:10px;}
+  input[type=text], input[type=email], input[type=password]{
+    flex:1;height:48px;background:var(--canvas);color:var(--ink);
+    border:1px solid var(--hairline);border-radius:4px;padding:0 16px;
+    font-size:16px;font-family:inherit;width:100%;
+  }
+  input:focus{outline:none;border-color:var(--primary);}
+  input::placeholder{color:var(--muted);}
+
+  select{
+    flex:1;min-width:0;height:48px;background:var(--canvas);color:var(--ink);
+    border:1px solid var(--hairline);border-radius:4px;padding:0 8px;
+    font-size:16px;font-family:inherit;
+  }
+
+  .select-row{display:flex;gap:8px;margin-bottom:20px;}
+
+  .add-btn, .primary-btn{
+    height:48px;padding:0 26px;background:var(--primary);color:#fff;border:none;
+    border-radius:0;font-size:14px;font-weight:700;letter-spacing:1.4px;
+    text-transform:uppercase;cursor:pointer;white-space:nowrap;font-family:inherit;
+  }
+  .add-btn:active, .primary-btn:active{background:var(--primary-active);}
+  .primary-btn{width:100%;margin-top:4px;}
+  .primary-btn:disabled{opacity:0.5;cursor:default;}
+
+  .tabs{display:flex;gap:24px;border-bottom:1px solid var(--hairline);margin-bottom:16px;}
+  .tab{
+    background:transparent;border:none;color:var(--body);font-size:13px;font-weight:600;
+    letter-spacing:0.65px;text-transform:uppercase;padding:10px 2px;cursor:pointer;
+    border-bottom:2px solid transparent;font-family:inherit;
+  }
+  .tab.active{color:var(--ink);border-bottom-color:var(--primary);}
+
+  .list{display:flex;flex-direction:column;gap:8px;min-height:40px;}
+  .task{display:flex;align-items:flex-start;gap:12px;background:var(--canvas-elevated);padding:16px;border-radius:0;}
+  .check{
+    width:22px;height:22px;flex-shrink:0;border:1px solid var(--muted);background:transparent;
+    border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    margin-top:1px;padding:0;
+  }
+  .check.done{background:var(--primary);border-color:var(--primary);}
+  .check svg{width:14px;height:14px;display:none;}
+  .check.done svg{display:block;}
+
+  .task-body{flex:1;min-width:0;}
+  .task-text{font-size:14px;line-height:1.4;margin-bottom:8px;word-break:break-word;}
+  .task-text.done{color:var(--muted);text-decoration:line-through;}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;}
+  .badge{
+    font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+    padding:4px 10px;border-radius:9999px;background:var(--canvas);color:var(--ink);
+  }
+  .badge.urg-alta{background:var(--primary);color:#fff;}
+  .badge.urg-media{background:var(--yellow);color:#181818;}
+  .badge.urg-baixa{background:var(--info);color:#fff;}
+  .badge.age{background:transparent;border:1px solid var(--hairline);color:var(--body);}
+  .badge.age.stale{border-color:var(--primary);color:var(--primary);}
+
+  .del-btn{background:transparent;border:none;color:var(--body);cursor:pointer;padding:6px;flex-shrink:0;}
+  .del-btn svg{width:18px;height:18px;display:block;}
+
+  .empty{text-align:center;padding:40px 0;color:var(--muted);font-size:13px;}
+
+  .stats{display:flex;gap:24px;margin-top:24px;padding-top:16px;border-top:1px solid var(--hairline);font-size:12px;color:var(--body);}
+
+  .install-banner{
+    display:none;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--canvas-elevated);border:1px solid var(--hairline);padding:14px 16px;
+    margin-bottom:20px;font-size:13px;color:var(--body);
+  }
+  .install-banner button{
+    background:var(--primary);color:#fff;border:none;padding:8px 16px;
+    font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    cursor:pointer;flex-shrink:0;
+  }
+
+  #appScreen{display:none;}
+
+  .auth-wrap{max-width:360px;margin:0 auto;padding:64px 24px;}
+  .auth-title{font-size:24px;font-weight:500;margin:20px 0 4px;text-align:center;}
+  .auth-sub{font-size:13px;color:var(--body);text-align:center;margin-bottom:32px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12px;color:var(--body);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+  .auth-error{color:var(--danger-text);font-size:13px;margin-top:12px;text-align:center;min-height:16px;}
+  .auth-toggle{text-align:center;margin-top:20px;font-size:13px;color:var(--body);}
+  .auth-toggle button{background:none;border:none;color:var(--primary);font-size:13px;cursor:pointer;font-family:inherit;padding:0;text-decoration:underline;}
+  .auth-forgot{text-align:center;margin-top:12px;}
+  .auth-forgot button{background:none;border:none;color:var(--body);font-size:12px;cursor:pointer;font-family:inherit;padding:0;text-decoration:underline;}
+  .auth-logo{width:44px;height:44px;background:var(--primary);margin:0 auto;display:flex;align-items:center;justify-content:center;}
+  .auth-logo svg{width:24px;height:24px;}
+  .config-warning{background:var(--canvas-elevated);border:1px solid var(--primary);padding:16px;font-size:12px;color:var(--body);line-height:1.6;margin:0 auto 24px;max-width:400px;}
+  .config-warning code{color:var(--yellow);}
+
+  .badge.important{background:transparent;border:1px solid var(--yellow);color:var(--yellow);}
+
+  .toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .toggle-row span{font-size:13px;color:var(--body);cursor:pointer;}
+  .switch{position:relative;width:40px;height:22px;flex-shrink:0;display:inline-block;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;cursor:pointer;inset:0;background:var(--hairline);transition:.15s;border-radius:9999px;}
+  .slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;transition:.15s;border-radius:50%;}
+  .switch input:checked + .slider{background:var(--primary);}
+  .switch input:checked + .slider:before{transform:translateX(18px);}
+
+  .view-switch{display:flex;gap:8px;margin-bottom:16px;}
+  .view-btn{flex:1;height:40px;background:transparent;border:1px solid var(--hairline);color:var(--body);
+    font-size:12px;font-weight:600;letter-spacing:0.65px;text-transform:uppercase;cursor:pointer;font-family:inherit;}
+  .view-btn.active{background:var(--canvas-elevated);color:var(--ink);border-color:var(--canvas-elevated);}
+
+  .matrix{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+  .matrix.active{display:grid;}
+  .quadrant{background:var(--canvas-elevated);padding:14px;min-height:110px;}
+  .quadrant-title{font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:2px;}
+  .quadrant.q1 .quadrant-title{color:var(--primary);}
+  .quadrant.q2 .quadrant-title{color:var(--info);}
+  .quadrant.q3 .quadrant-title{color:var(--yellow);}
+  .quadrant.q4 .quadrant-title{color:var(--body);}
+  .quadrant-sub{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px;}
+  .qtask{display:flex;align-items:flex-start;gap:7px;padding:7px 0;border-top:1px solid var(--hairline);}
+  .qtask:first-of-type{border-top:none;}
+  .qtask .check{width:16px;height:16px;}
+  .qtask .check svg{width:11px;height:11px;}
+  .qtask-text{font-size:12px;line-height:1.3;flex:1;word-break:break-word;padding-top:1px;}
+  .qempty{font-size:11px;color:var(--muted);}
+  @media (max-width:380px){ .matrix.active{grid-template-columns:1fr;} }
+
+  @media (max-width:480px){
+    .app{padding:16px 14px 32px;}
+    .brand-title{font-size:16px;}
+    .auth-wrap{padding:48px 18px;}
+
+    .select-row{flex-wrap:wrap;}
+    .select-row select{flex:1 1 calc(50% - 4px);min-width:0;}
+    .select-row .add-btn{flex:1 1 100%;order:3;}
+
+    .toggle-row{margin-bottom:16px;}
+    .view-switch{gap:6px;}
+    .view-btn{font-size:10.5px;padding:0 4px;}
+
+    .tabs{gap:16px;overflow-x:auto;}
+    .task{padding:12px;gap:10px;}
+    .task-text{font-size:13px;}
+    .badge{font-size:9.5px;padding:3px 8px;}
+
+    .stats{gap:16px;flex-wrap:wrap;}
+
+    .quadrant{padding:10px;min-height:90px;}
+    .quadrant-title{font-size:10px;}
+    .quadrant-sub{font-size:8px;}
+    .qtask-text{font-size:11px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-logo">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="auth-title">TickIt.</div>
+  <div class="auth-sub" id="authSub">Entre para ver suas tarefas</div>
+
+  <div id="configWarning" class="config-warning" style="display:none;">
+    Configuração do Firebase pendente. Abra <code>index.html</code>, procure por <code>firebaseConfig</code> e cole as chaves do seu projeto Firebase (veja o arquivo <code>FIREBASE-SETUP.md</code>).
+  </div>
+
+  <div id="authForm">
+    <div class="field">
+      <label for="emailInput">E-mail</label>
+      <input type="email" id="emailInput" placeholder="voce@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="passInput">Senha</label>
+      <input type="password" id="passInput" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+    </div>
+    <button class="primary-btn" id="authSubmitBtn">Entrar</button>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-toggle">
+      <span id="authToggleLabel">Ainda não tem conta?</span>
+      <button id="authToggleBtn">Criar conta</button>
+    </div>
+    <div class="auth-forgot">
+      <button id="forgotBtn">Esqueci minha senha</button>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="brand-title">TickIt.</span>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Sair</button>
+  </header>
+  <div class="today" id="todayLabel"></div>
+
+  <div class="install-banner" id="installBanner">
+    <span>Instale no seu celular para acesso rápido</span>
+    <button id="installBtn">Instalar</button>
+  </div>
+
+  <div class="add-row">
+    <input type="text" id="taskInput" placeholder="Nova tarefa" maxlength="140">
+  </div>
+  <div class="select-row">
+    <select id="catInput">
+      <option>Trabalho</option>
+      <option>Casa</option>
+      <option>Saúde</option>
+      <option>Pessoal</option>
+      <option>Geral</option>
+    </select>
+    <select id="urgInput">
+      <option value="alta">Alta urgência</option>
+      <option value="media" selected>Média urgência</option>
+      <option value="baixa">Baixa urgência</option>
+    </select>
+    <button class="add-btn" id="addBtn">Add</button>
+  </div>
+
+  <div class="toggle-row">
+    <label class="switch">
+      <input type="checkbox" id="impInput">
+      <span class="slider"></span>
+    </label>
+    <span id="impLabel">Marcar como importante</span>
+  </div>
+
+  <div class="view-switch">
+    <button class="view-btn active" id="viewListBtn">Lista</button>
+    <button class="view-btn" id="viewMatrixBtn">Matriz de Eisenhower</button>
+  </div>
+
+  <div id="listView">
+    <div class="tabs">
+      <button class="tab active" data-filter="todas">Todas</button>
+      <button class="tab" data-filter="pendentes">Pendentes</button>
+      <button class="tab" data-filter="concluidas">Concluídas</button>
+    </div>
+
+    <div class="list" id="taskList"></div>
+    <div class="empty" id="emptyState" style="display:none;">Nenhuma tarefa por aqui.</div>
+
+    <div class="stats">
+      <span id="statPend">0 pendentes</span>
+      <span id="statDone">0 concluídas</span>
+    </div>
+  </div>
+
+  <div id="matrixView" class="matrix">
+    <div class="quadrant q1">
+      <div class="quadrant-title">Fazer agora</div>
+      <div class="quadrant-sub">Urgente + Importante</div>
+      <div id="q1List"></div>
+    </div>
+    <div class="quadrant q2">
+      <div class="quadrant-title">Planejar</div>
+      <div class="quadrant-sub">Não urgente + Importante</div>
+      <div id="q2List"></div>
+    </div>
+    <div class="quadrant q3">
+      <div class="quadrant-title">Delegar</div>
+      <div class="quadrant-sub">Urgente + Não importante</div>
+      <div id="q3List"></div>
+    </div>
+    <div class="quadrant q4">
+      <div class="quadrant-title">Eliminar</div>
+      <div class="quadrant-sub">Não urgente + Não importante</div>
+      <div id="q4List"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+(function(){
+
+  // ============================================================
+  // COLE AQUI a configuração do seu projeto Firebase.
+  // Firebase Console > Configurações do projeto > Seus apps > SDK setup
+  // Veja o passo a passo em FIREBASE-SETUP.md
+  // ============================================================
+  var firebaseConfig = {
+    apiKey: "AIzaSyAMgjJP6aqF38aE5RPpOXPAh1vdfzvykFg",
+    authDomain: "to-do-tarefas-f9555.firebaseapp.com",
+    projectId: "to-do-tarefas-f9555",
+    storageBucket: "to-do-tarefas-f9555.firebasestorage.app",
+    messagingSenderId: "535453263297",
+    appId: "1:535453263297:web:8b2dd91078c2ee096afb40"
+  };
+  // ============================================================
+
+  var isConfigured = firebaseConfig.apiKey !== "SUA_API_KEY";
+
+  if (!isConfigured) {
+    document.getElementById('configWarning').style.display = 'block';
+    document.getElementById('authForm').style.display = 'none';
+  }
+
+  if (isConfigured) {
+    firebase.initializeApp(firebaseConfig);
+  }
+
+  var auth = isConfigured ? firebase.auth() : null;
+  var db = isConfigured ? firebase.firestore() : null;
+
+  var authScreen = document.getElementById('authScreen');
+  var appScreen = document.getElementById('appScreen');
+  var authError = document.getElementById('authError');
+  var authSub = document.getElementById('authSub');
+  var authSubmitBtn = document.getElementById('authSubmitBtn');
+  var authToggleBtn = document.getElementById('authToggleBtn');
+  var authToggleLabel = document.getElementById('authToggleLabel');
+  var isSignUpMode = false;
+  var unsubscribeTasks = null;
+
+  function setError(msg){ authError.textContent = msg || ''; }
+
+  function translateFirebaseError(code){
+    var map = {
+      'auth/invalid-email': 'E-mail inválido.',
+      'auth/user-not-found': 'Conta não encontrada.',
+      'auth/wrong-password': 'Senha incorreta.',
+      'auth/invalid-credential': 'E-mail ou senha incorretos.',
+      'auth/email-already-in-use': 'Já existe uma conta com esse e-mail.',
+      'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+      'auth/missing-password': 'Digite uma senha.',
+      'auth/too-many-requests': 'Muitas tentativas. Tente novamente mais tarde.'
+    };
+    return map[code] || 'Não foi possível concluir. Tente novamente.';
+  }
+
+  if (authToggleBtn) {
+    authToggleBtn.onclick = function(){
+      isSignUpMode = !isSignUpMode;
+      setError('');
+      if (isSignUpMode) {
+        authSub.textContent = 'Crie sua conta';
+        authSubmitBtn.textContent = 'Criar conta';
+        authToggleLabel.textContent = 'Já tem conta?';
+        authToggleBtn.textContent = 'Entrar';
+      } else {
+        authSub.textContent = 'Entre para ver suas tarefas';
+        authSubmitBtn.textContent = 'Entrar';
+        authToggleLabel.textContent = 'Ainda não tem conta?';
+        authToggleBtn.textContent = 'Criar conta';
+      }
+    };
+  }
+
+  if (authSubmitBtn) {
+    authSubmitBtn.onclick = function(){
+      var email = document.getElementById('emailInput').value.trim();
+      var pass = document.getElementById('passInput').value;
+      if (!email || !pass) { setError('Preencha e-mail e senha.'); return; }
+      setError('');
+      authSubmitBtn.disabled = true;
+      var action = isSignUpMode
+        ? auth.createUserWithEmailAndPassword(email, pass)
+        : auth.signInWithEmailAndPassword(email, pass);
+      action.catch(function(err){
+        setError(translateFirebaseError(err.code));
+      }).finally(function(){
+        authSubmitBtn.disabled = false;
+      });
+    };
+  }
+
+  var forgotBtn = document.getElementById('forgotBtn');
+  if (forgotBtn) {
+    forgotBtn.onclick = function(){
+      var email = document.getElementById('emailInput').value.trim();
+      if (!email) { setError('Digite seu e-mail acima primeiro.'); return; }
+      auth.sendPasswordResetEmail(email).then(function(){
+        setError('Enviamos um link de redefinição para o seu e-mail.');
+      }).catch(function(err){
+        setError(translateFirebaseError(err.code));
+      });
+    };
+  }
+
+  document.getElementById('logoutBtn').onclick = function(){
+    if (auth) auth.signOut();
+  };
+
+  // ---------- App logic ----------
+
+  var currentFilter = 'todas';
+  var tasks = [];
+
+  var todayLabel = document.getElementById('todayLabel');
+  todayLabel.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  var urgLabels = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+
+  function daysAgo(createdAt){
+    if (!createdAt) return 0;
+    var ms = Date.now() - createdAt;
+    return Math.max(0, Math.floor(ms / 86400000));
+  }
+
+  function ageLabel(days){
+    if (days === 0) return 'Hoje';
+    if (days === 1) return '1 dia';
+    return days + ' dias';
+  }
+
+  function render(){
+    var list = document.getElementById('taskList');
+    var filtered = tasks.filter(function(t){
+      if (currentFilter === 'pendentes') return !t.done;
+      if (currentFilter === 'concluidas') return t.done;
+      return true;
+    });
+
+    list.innerHTML = '';
+    document.getElementById('emptyState').style.display = filtered.length === 0 ? 'block' : 'none';
+
+    filtered.forEach(function(t){
+      var days = daysAgo(t.createdAt);
+      var row = document.createElement('div');
+      row.className = 'task';
+
+      var check = document.createElement('button');
+      check.className = 'check' + (t.done ? ' done' : '');
+      check.setAttribute('aria-label', t.done ? 'Marcar como pendente' : 'Marcar como concluída');
+      check.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      check.onclick = function(){ toggleTask(t); };
+
+      var bodyDiv = document.createElement('div');
+      bodyDiv.className = 'task-body';
+
+      var textDiv = document.createElement('div');
+      textDiv.className = 'task-text' + (t.done ? ' done' : '');
+      textDiv.textContent = t.text;
+
+      var badges = document.createElement('div');
+      badges.className = 'badges';
+
+      var catBadge = document.createElement('span');
+      catBadge.className = 'badge';
+      catBadge.textContent = t.cat;
+
+      var urgBadge = document.createElement('span');
+      urgBadge.className = 'badge urg-' + t.urg;
+      urgBadge.textContent = urgLabels[t.urg];
+
+      var ageBadge = document.createElement('span');
+      ageBadge.className = 'badge age' + (!t.done && days >= 3 ? ' stale' : '');
+      ageBadge.textContent = ageLabel(days);
+
+      badges.appendChild(catBadge);
+      badges.appendChild(urgBadge);
+      badges.appendChild(ageBadge);
+      if (t.important) {
+        var impBadge = document.createElement('span');
+        impBadge.className = 'badge important';
+        impBadge.textContent = '★ Importante';
+        badges.appendChild(impBadge);
+      }
+      bodyDiv.appendChild(textDiv);
+      bodyDiv.appendChild(badges);
+
+      var delBtn = document.createElement('button');
+      delBtn.className = 'del-btn';
+      delBtn.setAttribute('aria-label', 'Excluir tarefa');
+      delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6h16z"/></svg>';
+      delBtn.onclick = function(){ deleteTask(t); };
+
+      row.appendChild(check);
+      row.appendChild(bodyDiv);
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+
+    document.getElementById('statPend').textContent = tasks.filter(function(t){return !t.done;}).length + ' pendentes';
+    document.getElementById('statDone').textContent = tasks.filter(function(t){return t.done;}).length + ' concluídas';
+
+    renderMatrix();
+  }
+
+  function isUrgent(t){
+    return t.urg === 'alta' || t.urg === 'media';
+  }
+
+  function buildQuadrantItem(t){
+    var row = document.createElement('div');
+    row.className = 'qtask';
+
+    var check = document.createElement('button');
+    check.className = 'check' + (t.done ? ' done' : '');
+    check.setAttribute('aria-label', t.done ? 'Marcar como pendente' : 'Marcar como concluída');
+    check.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    check.onclick = function(){ toggleTask(t); };
+
+    var text = document.createElement('div');
+    text.className = 'qtask-text';
+    text.textContent = t.text;
+    if (t.done) { text.style.color = 'var(--muted)'; text.style.textDecoration = 'line-through'; }
+
+    row.appendChild(check);
+    row.appendChild(text);
+    return row;
+  }
+
+  function renderMatrix(){
+    var pending = tasks.filter(function(t){ return !t.done; });
+    var quadrants = {
+      q1: pending.filter(function(t){ return isUrgent(t) && t.important; }),
+      q2: pending.filter(function(t){ return !isUrgent(t) && t.important; }),
+      q3: pending.filter(function(t){ return isUrgent(t) && !t.important; }),
+      q4: pending.filter(function(t){ return !isUrgent(t) && !t.important; })
+    };
+    Object.keys(quadrants).forEach(function(key){
+      var container = document.getElementById(key + 'List');
+      container.innerHTML = '';
+      if (quadrants[key].length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'qempty';
+        empty.textContent = 'Nada aqui';
+        container.appendChild(empty);
+        return;
+      }
+      quadrants[key].forEach(function(t){
+        container.appendChild(buildQuadrantItem(t));
+      });
+    });
+  }
+
+  document.getElementById('viewListBtn').onclick = function(){
+    document.getElementById('listView').style.display = 'block';
+    document.getElementById('matrixView').classList.remove('active');
+    document.getElementById('viewListBtn').classList.add('active');
+    document.getElementById('viewMatrixBtn').classList.remove('active');
+  };
+  document.getElementById('viewMatrixBtn').onclick = function(){
+    document.getElementById('listView').style.display = 'none';
+    document.getElementById('matrixView').classList.add('active');
+    document.getElementById('viewMatrixBtn').classList.add('active');
+    document.getElementById('viewListBtn').classList.remove('active');
+  };
+
+  function tasksCollection(){
+    return db.collection('users').doc(auth.currentUser.uid).collection('tasks');
+  }
+
+  function addTask(){
+    var input = document.getElementById('taskInput');
+    var val = input.value.trim();
+    if (!val) return;
+    tasksCollection().add({
+      text: val,
+      cat: document.getElementById('catInput').value,
+      urg: document.getElementById('urgInput').value,
+      important: document.getElementById('impInput').checked,
+      done: false,
+      createdAt: Date.now()
+    });
+    input.value = '';
+    document.getElementById('impInput').checked = false;
+  }
+
+  function toggleTask(t){
+    tasksCollection().doc(t.id).update({ done: !t.done });
+  }
+
+  function deleteTask(t){
+    tasksCollection().doc(t.id).delete();
+  }
+
+  document.getElementById('addBtn').onclick = addTask;
+  document.getElementById('taskInput').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') addTask();
+  });
+
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(btn){
+    btn.onclick = function(){
+      currentFilter = btn.getAttribute('data-filter');
+      tabs.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      render();
+    };
+  });
+
+  setInterval(render, 60 * 60 * 1000);
+
+  if (isConfigured) {
+    auth.onAuthStateChanged(function(user){
+      if (user) {
+        authScreen.style.display = 'none';
+        appScreen.style.display = 'block';
+        if (unsubscribeTasks) unsubscribeTasks();
+        unsubscribeTasks = tasksCollection().orderBy('createdAt', 'desc').onSnapshot(function(snap){
+          tasks = snap.docs.map(function(doc){
+            var data = doc.data();
+            data.id = doc.id;
+            return data;
+          });
+          render();
+        });
+      } else {
+        authScreen.style.display = 'block';
+        appScreen.style.display = 'none';
+        if (unsubscribeTasks) { unsubscribeTasks(); unsubscribeTasks = null; }
+        tasks = [];
+      }
+    });
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+
+  var deferredPrompt = null;
+  var installBanner = document.getElementById('installBanner');
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    installBanner.style.display = 'flex';
+  });
+  document.getElementById('installBtn').onclick = function(){
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt = null;
+      installBanner.style.display = 'none';
+    });
+  };
+  window.addEventListener('appinstalled', function(){
+    installBanner.style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>

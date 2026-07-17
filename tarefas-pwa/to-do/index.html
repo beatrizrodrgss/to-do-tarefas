@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TickIt.</title>
+<meta name="description" content="TickIt. — Organize suas tarefas com categorias, urgência e prioridade">
+<meta name="theme-color" content="#181818">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="TickIt.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-logo">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="auth-title">TickIt.</div>
+  <div class="auth-sub" id="authSub">Entre para ver suas tarefas</div>
+
+  <div id="configWarning" class="config-warning" style="display:none;">
+    Configuração do Firebase pendente. Abra <code>index.html</code>, procure por <code>firebaseConfig</code> e cole as chaves do seu projeto Firebase (veja o arquivo <code>FIREBASE-SETUP.md</code>).
+  </div>
+
+  <div id="authForm">
+    <div class="field">
+      <label for="emailInput">E-mail</label>
+      <input type="email" id="emailInput" placeholder="voce@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="passInput">Senha</label>
+      <input type="password" id="passInput" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+    </div>
+    <button class="primary-btn" id="authSubmitBtn">Entrar</button>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-toggle">
+      <span id="authToggleLabel">Ainda não tem conta?</span>
+      <button id="authToggleBtn">Criar conta</button>
+    </div>
+    <div class="auth-forgot">
+      <button id="forgotBtn">Esqueci minha senha</button>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="brand-title">TickIt.</span>
+    </div>
+    <button class="logout-btn" id="logoutBtn">Sair</button>
+  </header>
+  <div class="today" id="todayLabel"></div>
+
+  <div class="install-banner" id="installBanner">
+    <span>Instale no seu celular para acesso rápido</span>
+    <button id="installBtn">Instalar</button>
+  </div>
+
+  <div class="add-row">
+    <input type="text" id="taskInput" placeholder="Nova tarefa" maxlength="140">
+  </div>
+  <div class="select-row">
+    <select id="catInput">
+      <option>Trabalho</option>
+      <option>Casa</option>
+      <option>Saúde</option>
+      <option>Pessoal</option>
+      <option>Geral</option>
+    </select>
+    <select id="urgInput">
+      <option value="alta">Alta urgência</option>
+      <option value="media" selected>Média urgência</option>
+      <option value="baixa">Baixa urgência</option>
+    </select>
+    <button class="add-btn" id="addBtn">Add</button>
+  </div>
+
+  <div class="toggle-row">
+    <label class="switch">
+      <input type="checkbox" id="impInput">
+      <span class="slider"></span>
+    </label>
+    <span id="impLabel">Marcar como importante</span>
+  </div>
+
+  <div class="view-switch">
+    <button class="view-btn active" id="viewListBtn">Lista</button>
+    <button class="view-btn" id="viewMatrixBtn">Matriz de Eisenhower</button>
+  </div>
+
+  <div id="listView">
+    <div class="tabs">
+      <button class="tab active" data-filter="todas">Todas</button>
+      <button class="tab" data-filter="pendentes">Pendentes</button>
+      <button class="tab" data-filter="concluidas">Concluídas</button>
+    </div>
+
+    <div class="list" id="taskList"></div>
+    <div class="empty" id="emptyState" style="display:none;">Nenhuma tarefa por aqui.</div>
+
+    <div class="stats">
+      <span id="statPend">0 pendentes</span>
+      <span id="statDone">0 concluídas</span>
+    </div>
+  </div>
+
+  <div id="matrixView" class="matrix">
+    <div class="quadrant q1">
+      <div class="quadrant-title">Fazer agora</div>
+      <div class="quadrant-sub">Urgente + Importante</div>
+      <div id="q1List"></div>
+    </div>
+    <div class="quadrant q2">
+      <div class="quadrant-title">Planejar</div>
+      <div class="quadrant-sub">Não urgente + Importante</div>
+      <div id="q2List"></div>
+    </div>
+    <div class="quadrant q3">
+      <div class="quadrant-title">Delegar</div>
+      <div class="quadrant-sub">Urgente + Não importante</div>
+      <div id="q3List"></div>
+    </div>
+    <div class="quadrant q4">
+      <div class="quadrant-title">Eliminar</div>
+      <div class="quadrant-sub">Não urgente + Não importante</div>
+      <div id="q4List"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
